@@ -3,3 +3,6 @@ dist/
 .astro/
 .env
 .impeccable/config.local.json
+
+.vercel
+.env*
