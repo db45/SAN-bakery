@@ -1,0 +1,291 @@
+---
+import '@fontsource/young-serif/400.css';
+import '@fontsource-variable/figtree';
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import CakeImg from '../components/CakeImg.astro';
+import Logo from '../components/Logo.astro';
+import { cakes, occasions, slides, bySlug, fromPrice } from '../data/cakes';
+import { site, sizes, flavours, priceChart, specials, fixedItems, waLink, rupees } from '../data/site';
+
+const city = site.city || 'your city';
+const generalOrder = waLink(`Hi ${site.name}! I'd like to order a cake.\nFlavour: \nSize: \nName on cake: \nDate needed: `);
+// The cake wheel: real bakes with no licensed characters, spaced round one circle.
+const wheel = cakes.filter((c) => !c.character).slice(0, 18);
+const occasionCover: Record<string, string> = {
+  themed: 'navya-fairy', doll: 'saree-doll', milestone: 'pastel-75', love: 'rose-two-tier',
+  floral: 'sunflower', 'choc-fruit': 'new-year-choc', cupcakes: 'cupcake-box',
+};
+const steps = [
+  { title: 'Pick a design', body: 'Choose a cake from our gallery, or send us a photo of the one you have in mind.' },
+  { title: 'Send the details', body: 'Flavour, size, the name on the cake and the date. Your WhatsApp message is filled in for you.' },
+  { title: 'We confirm and bake', body: 'We reply with the price and delivery time, then bake your cake to order.' },
+];
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SAN Home Pastries</title>
+  <meta name="description" content={`Custom celebration cakes, made to order and delivered in ${city}. Doll cakes, milestone two-tiers, floral buttercream and cupcakes. Order on WhatsApp.`} />
+  <meta name="theme-color" content="#fff8f5" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" as="image" href={`/cakes/${slides[0].slug}-lg.webp`} />
+  <script is:inline>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav" data-nav>
+    <div class="wrap nav-in">
+      <a class="brand" href="#top" aria-label="SAN Home Pastries, home"><Logo uid="nav-badge" class="brand-badge" decorative /><span class="brand-word">SAN <span>Home Pastries</span></span></a>
+      <nav aria-label="Main">
+        <ul class="nav-links" id="nav-links">
+          <li><a href="#cakes">Cakes</a></li>
+          <li><a href="#cupcakes">Cupcakes</a></li>
+          <li><a href="#prices">Prices</a></li>
+          <li><a href="#story">Our story</a></li>
+        </ul>
+      </nav>
+      <a class="btn btn-primary nav-cta" href={generalOrder} target="_blank" rel="noopener" aria-label="Order on WhatsApp"><Icon name="chat" size={18} /> <span class="cta-long">Order on WhatsApp</span><span class="cta-short">Order</span></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Menu" data-menu><Icon name="menu" size={22} /></button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero slider -->
+    <section class="hero wrap" id="top" aria-roledescription="carousel" aria-label="Featured cakes" data-hero>
+      <div class="stage" data-stage style={`--field:${slides[0].field};--disc:${slides[0].disc}`}>
+        <div class="hero-copy">
+          <h1>Custom cakes for every celebration.</h1>
+          <p class="lede">Made to order and delivered to your door in {city}. Pick a design or bring your own idea.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href={waLink(`Hi ${site.name}! I'd like to order the "${bySlug(slides[0].slug).name}" design.\nFlavour: \nSize: \nName on cake: \nDate needed: `)} target="_blank" rel="noopener" data-hero-order><Icon name="chat" /> Order this cake</a>
+            <a class="btn btn-ghost btn-lg" href="#cakes">See all cakes</a>
+          </div>
+        </div>
+
+        <div class="scene" data-scene>
+          {slides.map((s, i) => {
+            const cake = bySlug(s.slug);
+            return (
+              <figure class={`slide${i === 0 ? ' is-active' : ''}`} data-slide data-field={s.field} data-disc={s.disc} data-name={cake.name} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}: ${cake.name}`} aria-hidden={i === 0 ? 'false' : 'true'}>
+                <div class="turn">
+                  <CakeImg cake={cake} sizes="(max-width: 760px) 70vw, 36vw" eager={i === 0} class="cake" />
+                </div>
+                <figcaption><span class="cap-title">{s.title}</span><span class="cap-name">{cake.name} · Est. from {rupees(fromPrice(cake).amount)}</span></figcaption>
+              </figure>
+            );
+          })}
+          <div class="disc" aria-hidden="true"></div>
+          <button class="peek" type="button" tabindex="-1" aria-hidden="true" data-peek style={`--next:${slides[1].disc}`}></button>
+          <div class="floor" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="hero-controls">
+        <button class="round" type="button" data-prev aria-label="Previous cake"><Icon name="arrow-left" /></button>
+        <div class="dots" role="tablist" aria-label="Choose a cake">
+          {slides.map((s, i) => (
+            <button type="button" role="tab" class="dot" aria-selected={i === 0 ? 'true' : 'false'} aria-label={bySlug(s.slug).name} data-dot={i}><span></span></button>
+          ))}
+        </div>
+        <button class="round" type="button" data-next aria-label="Next cake"><Icon name="arrow-right" /></button>
+      </div>
+    </section>
+
+    <!-- Cake wheel: real bakes turning round the badge -->
+    <section class="wheel" aria-label="From our kitchen" data-wheel style={`--n:${wheel.length}`}>
+      <div class="wheel-track" aria-hidden="true"></div>
+      <div class="wheel-ring" aria-hidden="true" data-wheel-ring>
+        {wheel.map((c, i) => (
+          <figure class="wheel-card" style={`--i:${i}`}>
+            <span class="wheel-pic"><CakeImg cake={c} sizes="160px" alt="" /></span>
+          </figure>
+        ))}
+      </div>
+      <div class="wheel-center">
+        <p class="wheel-kicker">Baked at home by</p>
+        <Logo uid="wheel-badge" class="wheel-badge" />
+      </div>
+    </section>
+
+    <!-- Gallery, filtered by occasion -->
+    <section class="section wrap" id="cakes" aria-labelledby="cakes-h">
+      <div class="section-head rv">
+        <h2 id="cakes-h">Shop by occasion</h2>
+        <p>Every cake below is one we have baked. Tap a design to order it in your flavour and size, with your own name on top.</p>
+      </div>
+
+      <div class="occasions rv" role="group" aria-label="Filter cakes by occasion" data-filters>
+        <button type="button" class="occ" aria-pressed="true" data-filter="all">
+          <span class="occ-pic occ-all"><Icon name="cake" size={28} /></span><span>All cakes</span>
+        </button>
+        {occasions.map((o) => (
+          <button type="button" class="occ" aria-pressed="false" data-filter={o.id}>
+            <span class="occ-pic"><CakeImg cake={bySlug(occasionCover[o.id])} sizes="72px" alt="" /></span><span>{o.label}</span>
+          </button>
+        ))}
+      </div>
+
+      <ul class="grid" data-grid data-collapsed>
+        {cakes.map((c) => (
+          <li class={`tile rv occ-${c.occasion}${c.slug === 'sixty-gold' ? ' lead' : ''}`} data-occasion={c.occasion}>
+            <button type="button" class="tile-btn" data-open={c.slug} data-name={c.name} data-basis={c.basis} aria-haspopup="dialog">
+              <span class="tile-stage"><CakeImg cake={c} sizes="(max-width: 600px) 45vw, (max-width: 1000px) 30vw, 280px" class="tile-cake" /></span>
+              <span class="tile-name">{c.name}</span>
+              <span class="tile-price">Est. from <strong>{rupees(fromPrice(c).amount)}</strong> · {fromPrice(c).covers}</span>
+              <span class="tile-cta">Order this design <Icon name="arrow-right" size={16} /></span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <button type="button" class="btn btn-ghost btn-lg show-all" data-show-all>Show all {cakes.length} cakes</button>
+      <p class="grid-empty" hidden data-empty>No cakes in this occasion yet. Send us your idea on WhatsApp and we'll make it.</p>
+    </section>
+
+    <!-- Prices -->
+    <section class="section prices-band" id="prices" aria-labelledby="prices-h">
+      <div class="wrap prices">
+        <div class="section-head rv">
+          <h2 id="prices-h">Prices by size</h2>
+          <p>Every cake starts from the price for its size and flavour. Toppers, figures, fresh flowers and extra tiers can add to it. We confirm the final price on WhatsApp before we bake.</p>
+          <p class="note"><strong>These are estimates</strong> from our recent orders. Where a size shows two prices, the design decides which. "Ask us" means we quote that one on WhatsApp.</p>
+        </div>
+        <div class="chart-card rv">
+          <p class="chart-tag"><span class="est-tag">Estimated</span> Prices in ₹, per cake</p>
+          <table class="chart">
+            <caption class="sr-only">Estimated starting price by cake size and flavour</caption>
+            <thead><tr><th scope="col">Size</th>{flavours.map((f) => <th scope="col">{f}</th>)}</tr></thead>
+            <tbody>
+              {sizes.map((s) => (
+                <tr><th scope="row">{s}</th>{flavours.map((f) => <td class={priceChart[s][f] == null ? 'tbd' : ''}>{rupees(priceChart[s][f])}</td>)}</tr>
+              ))}
+            </tbody>
+          </table>
+          <h3 class="chart-sub">Also on our list</h3>
+          <ul class="chart-extras">
+            {specials.map((s) => (<li><span>{s.name}{s.size && <small> {s.size}</small>}</span><b>{rupees(s.price)}</b></li>))}
+            {fixedItems.map((f) => (<li><span>{f.name}</span><b>{rupees(f.prices.Vanilla)} <small>vanilla</small> · {rupees(f.prices.Chocolate)} <small>chocolate</small></b></li>))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fixed items -->
+    <section class="section wrap" id="cupcakes" aria-labelledby="cup-h">
+      <div class="section-head rv">
+        <h2 id="cup-h">Cupcakes and combos</h2>
+        <p>Set boxes at set prices. Order on WhatsApp today; online payment is on its way.</p>
+      </div>
+      <div class="fixed">
+        {fixedItems.map((f) => (
+          <article class="fixed-card rv">
+            <div class={`fixed-pic${f.slugs.length > 1 ? ' pair' : ''}`}>{f.slugs.map((s) => <CakeImg cake={bySlug(s)} sizes="(max-width: 760px) 60vw, 260px" />)}</div>
+            <div class="fixed-body">
+              <h3>{f.name}</h3>
+              <p>{f.detail}</p>
+              <p class="fixed-price">{rupees(f.prices.Vanilla)} <span>vanilla</span> · {rupees(f.prices.Chocolate)} <span>chocolate</span></p>
+              <div class="fixed-actions">
+                <a class="btn btn-primary" href={waLink(`Hi ${site.name}! I'd like to order: ${f.name}.\nFlavour (chocolate / vanilla): \nDate needed: `)} target="_blank" rel="noopener"><Icon name="chat" size={18} /> Order on WhatsApp</a>
+                {site.onlinePayments
+                  ? <a class="btn btn-ghost" href="#"><Icon name="card" size={18} /> Pay online</a>
+                  : <button class="btn btn-ghost" type="button" disabled><Icon name="card" size={18} /> Online payment soon</button>}
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- How ordering works -->
+    <section class="section how-band" aria-labelledby="how-h">
+      <div class="wrap">
+        <div class="section-head rv"><h2 id="how-h">How ordering works</h2></div>
+        <ol class="steps">
+          {steps.map((s, i) => (
+            <li class="step rv"><span class="step-n" aria-hidden="true">{i + 1}</span><h3>{s.title}</h3><p>{s.body}</p></li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- Story + reviews (placeholders until the bakery supplies them) -->
+    <section class="section wrap story" id="story" aria-labelledby="story-h">
+      <div class="story-pic rv"><CakeImg cake={bySlug('lavender-garden')} sizes="(max-width: 760px) 80vw, 420px" alt="Lavender garden cake with piped buttercream flowers" /></div>
+      <div class="story-copy rv">
+        <h2 id="story-h">Our story</h2>
+        <div class="placeholder" role="note">
+          <p><strong>Placeholder:</strong> a few lines from SAN Home Pastries go here. Who bakes the cakes, how it started, and what you love making.</p>
+        </div>
+        <h3 class="reviews-h">What customers say</h3>
+        <ul class="reviews">
+          <li class="placeholder">Placeholder for a real customer review.</li>
+          <li class="placeholder">Placeholder for a real customer review.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Closing call -->
+    <section class="closing wrap" aria-labelledby="close-h">
+      <div class="closing-in rv">
+        <div class="closing-copy">
+          <h2 id="close-h">Tell us the name. We'll bake the cake.</h2>
+          <p>Send a photo of any design you like, or describe your idea. We reply with the price and delivery time.</p>
+          <a class="btn btn-light btn-lg" href={generalOrder} target="_blank" rel="noopener"><Icon name="chat" /> Order on WhatsApp</a>
+        </div>
+        <div class="closing-pic"><CakeImg cake={bySlug('tuxedo-21')} sizes="(max-width: 760px) 50vw, 260px" /></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap foot-in">
+      <div>
+        <Logo uid="foot-badge" class="foot-badge" decorative />
+        <p class="brand">SAN <span>Home Pastries</span></p>
+        <p>Custom cakes, made to order.</p>
+      </div>
+      <ul class="foot-facts">
+        <li><Icon name="pin" size={18} /> {site.city || <span class="ph">City coming soon</span>}</li>
+        <li><Icon name="chat" size={18} /> {site.whatsapp ? `+${site.whatsapp}` : <span class="ph">WhatsApp number coming soon</span>}</li>
+        <li><Icon name="truck" size={18} /> Home delivery</li>
+      </ul>
+      <p class="copy">© 2026 SAN Home Pastries</p>
+    </div>
+  </footer>
+
+  <!-- Order dialog for a gallery design -->
+  <dialog class="order-dlg" data-dialog aria-labelledby="dlg-title">
+    <form method="dialog" class="dlg-close-form"><button class="round dlg-close" aria-label="Close"><Icon name="close" /></button></form>
+    <div class="dlg-grid">
+      <div class="dlg-stage"><img class="dlg-cake" src={`/cakes/${cakes[0].slug}-lg.webp`} width="960" height="1200" alt={cakes[0].name} data-dlg-img /></div>
+      <div class="dlg-body">
+        <h2 id="dlg-title" data-dlg-title>Cake</h2>
+        <p class="dlg-sub">Order this design in your flavour and size. We confirm the final price on WhatsApp.</p>
+        <form class="order-form" data-order-form>
+          <fieldset>
+            <legend>Flavour</legend>
+            <div class="seg">
+              {flavours.map((f, i) => (<label><input type="radio" name="flavour" value={f} checked={i === 0} /><span>{f}</span></label>))}
+            </div>
+          </fieldset>
+          <label class="field"><span>Size</span>
+            <select name="size">{sizes.map((s, i) => <option selected={i === 1}>{s}</option>)}</select>
+          </label>
+          <label class="field"><span>Name on the cake</span><input name="cakeName" type="text" maxlength="40" placeholder="e.g. Happy Birthday Ananya" autocomplete="off" /></label>
+          <label class="field"><span>Date needed</span><input name="date" type="date" /></label>
+          <p class="dlg-est" aria-live="polite"><span class="est-tag">Estimated</span> <span data-dlg-est>₹1,100</span></p>
+          <a class="btn btn-primary btn-lg btn-block" href={generalOrder} target="_blank" rel="noopener" data-dlg-send><Icon name="chat" /> Send order on WhatsApp</a>
+          {!site.whatsapp && <p class="soon">Opens WhatsApp with your order typed out. Choose SAN Home Pastries's chat to send it.</p>}
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    import '../scripts/home';
+  </script>
+</body>
+</html>

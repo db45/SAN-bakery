@@ -1,0 +1,18 @@
+---
+import type { Cake } from '../data/cakes';
+interface Props { cake: Cake; sizes: string; eager?: boolean; class?: string; alt?: string }
+const { cake, sizes, eager = false, class: cls, alt } = Astro.props;
+---
+<img
+  class={cls}
+  src={`/cakes/${cake.slug}-sm.webp`}
+  srcset={`/cakes/${cake.slug}-sm.webp 480w, /cakes/${cake.slug}-lg.webp 960w`}
+  sizes={sizes}
+  width="480"
+  height="600"
+  alt={alt ?? cake.name}
+  loading={eager ? 'eager' : 'lazy'}
+  decoding="async"
+  fetchpriority={eager ? 'high' : undefined}
+  draggable="false"
+/>

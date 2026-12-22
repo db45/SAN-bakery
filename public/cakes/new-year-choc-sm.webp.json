@@ -1,0 +1,4 @@
+{
+  "prompt": "Origin: real SAN Bakery photo supplied by the bakery (2.jpg, received 22 Dec 2026). Processing only: background removed with rembg isnet-general-use; stray fragments and leftover stand/board pieces erased with hand-set masks; alpha edge choked 1px and feathered; edge colours defringed from the cake interior; studio grade (white balance from the cake's own whites, exposure to a shared midtone, highlight roll-off, gentle S-curve, saturation toward a shared level); placed on a shared 1000x1250 canvas (86% fit, baseline at 95.5%); resized to 480x600 and 960x1200 WebP with light sharpening. No generative or AI-created image content.\n",
+  "createdAt": "2026-12-22T07:47:12.782Z"
+}
