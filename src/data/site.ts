@@ -2,7 +2,7 @@
 export const site = {
   name: 'SAN Home Pastries',
   city: '', // e.g. 'Hyderabad'
-  whatsapp: '', // digits with country code, no + or spaces, e.g. '919876543210'
+  whatsapp: '918309512641', // digits with country code, no + or spaces, e.g. '919876543210'
   onlinePayments: false, // switch on once a payment account (e.g. Razorpay) is set up
 };
 

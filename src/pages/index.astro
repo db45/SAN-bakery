@@ -9,6 +9,10 @@ import { cakes, occasions, slides, bySlug, fromPrice } from '../data/cakes';
 import { site, sizes, flavours, priceChart, specials, fixedItems, waLink, rupees } from '../data/site';
 
 const city = site.city || 'your city';
+// Indian numbers read as +91 83095 12641; anything else just gets its +.
+const waDisplay = /^91\d{10}$/.test(site.whatsapp)
+  ? `+91 ${site.whatsapp.slice(2, 7)} ${site.whatsapp.slice(7)}`
+  : `+${site.whatsapp}`;
 const generalOrder = waLink(`Hi ${site.name}! I'd like to order a cake.\nFlavour: \nSize: \nName on cake: \nDate needed: `);
 // The cake wheel: real bakes with no licensed characters, spaced round one circle.
 const wheel = cakes.filter((c) => !c.character).slice(0, 18);
@@ -251,7 +255,7 @@ const steps = [
       </div>
       <ul class="foot-facts">
         <li><Icon name="pin" size={18} /> {site.city || <span class="ph">City coming soon</span>}</li>
-        <li><Icon name="chat" size={18} /> {site.whatsapp ? `+${site.whatsapp}` : <span class="ph">WhatsApp number coming soon</span>}</li>
+        <li><Icon name="chat" size={18} /> {site.whatsapp ? <a href={generalOrder} target="_blank" rel="noopener">{waDisplay}</a> : <span class="ph">WhatsApp number coming soon</span>}</li>
         <li><Icon name="truck" size={18} /> Home delivery</li>
       </ul>
       <p class="copy">© 2026 SAN Home Pastries</p>
