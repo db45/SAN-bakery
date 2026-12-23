@@ -304,10 +304,10 @@ a.brand { display: inline-flex; align-items: center; gap: 10px; }
 .story-pic { position: relative; display: grid; place-items: end center; aspect-ratio: 4 / 5; border-radius: var(--r-lg); background: var(--studio); overflow: hidden; }
 .story-pic img { position: relative; z-index: 1; width: 100%; height: auto; filter: drop-shadow(0 22px 18px rgba(59, 38, 34, 0.2)); }
 .story-copy h2 { font-size: clamp(2.1rem, 3.8vw, 3.2rem); }
-.placeholder { margin-top: 20px; padding: 18px 20px; border: 1.5px dashed var(--petal-2); border-radius: 14px; color: var(--cocoa-2); background: rgba(255, 255, 255, 0.6); }
-.reviews-h { margin-top: 40px; font-size: 1.5rem; }
-.reviews { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
-.reviews .placeholder { margin-top: 12px; }
+.story-text { margin-top: 20px; display: grid; gap: 14px; max-width: 58ch; color: var(--cocoa-2); font-size: 1.125rem; }
+.story-text p:first-child { color: var(--cocoa); }
+.story-insta { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 24px; font-weight: 650; color: var(--berry); text-decoration: none; }
+.story-insta:hover { text-decoration: underline; }
 
 /* Closing */
 .closing { margin-top: var(--space); }

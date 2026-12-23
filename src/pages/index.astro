@@ -43,7 +43,7 @@ const steps = [
 
   <header class="nav" data-nav>
     <div class="wrap nav-in">
-      <a class="brand" href="#top" aria-label="SAN Home Pastries, home"><Logo uid="nav-badge" class="brand-badge" decorative /><span class="brand-word">SAN <span>Home Pastries</span></span></a>
+      <a class="brand" href="#top" aria-label="SAN Home Pastries, home"><Logo size={54} class="brand-badge" decorative eager /><span class="brand-word">SAN <span>Home Pastries</span></span></a>
       <nav aria-label="Main">
         <ul class="nav-links" id="nav-links">
           <li><a href="#cakes">Cakes</a></li>
@@ -113,7 +113,7 @@ const steps = [
       </div>
       <div class="wheel-center">
         <p class="wheel-kicker">Baked at home by</p>
-        <Logo uid="wheel-badge" class="wheel-badge" />
+        <Logo size={310} class="wheel-badge" />
       </div>
     </section>
 
@@ -217,19 +217,21 @@ const steps = [
       </div>
     </section>
 
-    <!-- Story + reviews (placeholders until the bakery supplies them) -->
+    <!-- Story: facts the bakery has confirmed only. Add real customer reviews here when supplied; never invent them. -->
     <section class="section wrap story" id="story" aria-labelledby="story-h">
       <div class="story-pic rv"><CakeImg cake={bySlug('lavender-garden')} sizes="(max-width: 760px) 80vw, 420px" alt="Lavender garden cake with piped buttercream flowers" /></div>
       <div class="story-copy rv">
         <h2 id="story-h">Our story</h2>
-        <div class="placeholder" role="note">
-          <p><strong>Placeholder:</strong> a few lines from SAN Home Pastries go here. Who bakes the cakes, how it started, and what you love making.</p>
+        <div class="story-text">
+          <p>SAN Home Pastries is a women-owned home bakery in {city}. There is no shop counter and no display case. Every cake is baked to order in our home kitchen, for the day you need it.</p>
+          <p>We love the cakes that take patience: doll cakes piped rose by rose, two-tier milestone cakes finished in gold, and garden tops of buttercream flowers. Every photo on this page is a cake we have made for someone.</p>
+          <p>Send us a photo, a theme or just a name. We work out the design with you on WhatsApp, confirm the price, then bake it and bring it to your door.</p>
         </div>
-        <h3 class="reviews-h">What customers say</h3>
-        <ul class="reviews">
-          <li class="placeholder">Placeholder for a real customer review.</li>
-          <li class="placeholder">Placeholder for a real customer review.</li>
-        </ul>
+        {site.instagram && (
+          <a class="story-insta" href={`https://www.instagram.com/${site.instagram}/`} target="_blank" rel="noopener">
+            <Icon name="instagram" size={20} /> See our latest bakes on Instagram, @{site.instagram}
+          </a>
+        )}
       </div>
     </section>
 
@@ -249,7 +251,7 @@ const steps = [
   <footer class="footer">
     <div class="wrap foot-in">
       <div>
-        <Logo uid="foot-badge" class="foot-badge" decorative />
+        <Logo size={112} class="foot-badge" decorative />
         <p class="brand">SAN <span>Home Pastries</span></p>
         <p>Custom cakes, made to order.</p>
       </div>

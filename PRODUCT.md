@@ -50,8 +50,9 @@ Custom cake artistry. Designed, made-to-order cakes are the core of the business
 
 ## Brand Commitments
 
-- Name: SAN Home Pastries, a women-owned home bakery. Tagline: "Homemade quality at its finest." Logo: round badge of a South Indian woman in a silk saree carrying a basket of cakes (src/components/Logo.astro).
-- An existing logo or wordmark and brand style exist and must be used as-is. They are not in the repo yet.
+- Name: SAN Home Pastries, a women-owned home bakery in Vijayawada. Tagline (on the logo): "Delicious and quality at finest."
+- Logo: the bakery's own round badge (a woman in an apron holding a basket of cakes, inside a wheat and olive wreath). Source: `brand/san-logo-original.png`; web sizes in `public/brand/`, cut to the circle. Use it as supplied; do not redraw or restyle it.
+- Contact: WhatsApp +91 83095 12641, Instagram @san_home_pastries, sanhomepastries@gmail.com (all in `src/data/site.ts`).
 
 ## Evidence on Hand
 
@@ -60,7 +61,9 @@ Received (not yet copied into the repo):
 - About 50 photos of real cakes: 43 photos and a video in `Downloads/WhatsApp Unknown 2026-12-22 at 10.44.08 AM.zip`, plus 8 attached in chat. They cover doll cakes, piped-flower buttercream, two-tier rose cakes, fruit drip cakes, number cakes, milestone cakes (60, 75), kids' themed cakes, and cupcake boxes. One photo is a group of people, not a cake: exclude it.
 - A WhatsApp price list (19 Dec 2026). It shows flavours (chocolate, vanilla, fruit vanilla, chocolate overloaded), sizes from ½ kg to 4 kg, a 6-cupcake box (chocolate ₹400, vanilla ₹300) and a ½ kg cake + cupcakes combo (chocolate ₹1800, vanilla ₹1600). Some entries conflict with the photo captions (for example, 1½ kg vanilla is ₹2000 in the list but ₹2500 in a caption), so the bakery confirms the chart before launch.
 
-Exists, not yet supplied: the logo / wordmark and brand style, real customer reviews, and the bakery's story. Use clearly marked placeholders until they arrive, and never invent replacements.
+Story: a short version written from confirmed facts only (women-owned, home kitchen in Vijayawada, made to order, the kinds of cakes shown, ordering on WhatsApp). Replace it with the bakery's own words when they send them; don't add names, dates or claims they haven't confirmed.
+
+Not yet supplied: real customer reviews. The story section links to Instagram instead. Never invent reviews.
 
 Do not make up cake photos, prices, reviews, ratings, order counts, awards or press.
 
