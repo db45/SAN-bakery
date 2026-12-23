@@ -1,8 +1,10 @@
 // Fill these in when the bakery confirms them. Empty values show clearly marked placeholders on the page.
 export const site = {
   name: 'SAN Home Pastries',
-  city: '', // e.g. 'Hyderabad'
+  city: 'Vijayawada',
   whatsapp: '918309512641', // digits with country code, no + or spaces, e.g. '919876543210'
+  instagram: 'san_home_pastries', // handle, no @
+  email: 'sanhomepastries@gmail.com',
   onlinePayments: false, // switch on once a payment account (e.g. Razorpay) is set up
 };
 

@@ -325,6 +325,8 @@ a.brand { display: inline-flex; align-items: center; gap: 10px; }
 .foot-badge { display: block; width: 112px; height: 112px; margin-bottom: 14px; }
 .foot-facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .foot-facts li { display: flex; align-items: center; gap: 10px; }
+.foot-facts a { display: inline-block; padding: 6px 0; margin: -6px 0; text-decoration: none; overflow-wrap: anywhere; }
+.foot-facts a:hover { color: var(--berry); text-decoration: underline; }
 .ph { color: var(--cocoa-2); font-style: italic; }
 .copy { font-size: 0.875rem; }
 
@@ -380,6 +382,14 @@ a.brand { display: inline-flex; align-items: center; gap: 10px; }
 @media (max-width: 960px) and (min-width: 761px) {
   .cta-long { display: none; }
   .cta-short { display: inline; }
+}
+
+/* Two arrows and five dots need ~390px; tighten them on the narrowest phones. */
+@media (max-width: 380px) {
+  .hero-controls { gap: 6px; }
+  .dots { gap: 0; }
+  .dot { width: 36px; }
+  .hero-controls .round { width: 44px; height: 44px; }
 }
 
 @media (max-width: 370px) {
