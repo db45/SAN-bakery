@@ -102,9 +102,11 @@ a.brand { display: inline-flex; align-items: center; gap: 10px; }
 .hero-actions { display: flex; flex-wrap: nowrap; gap: 10px; margin-top: 32px; }
 .hero-actions .btn-lg { padding: 0 22px; }
 
-.scene { position: relative; height: 100%; min-height: 520px; perspective: 1100px; perspective-origin: 50% 40%; }
+.scene { position: relative; height: 100%; min-height: 520px; perspective: 1100px; perspective-origin: 50% 40%; touch-action: pan-y; container-type: size; }
 .disc {
-  position: absolute; left: 50%; top: 47%; width: min(72%, 470px); aspect-ratio: 1; translate: -50% -50%;
+  /* Sized by the scene's height as well as its width, so the disc and its gold ring
+     (drawn 12px outside it) never reach the stage's clipped top edge on short scenes. */
+  position: absolute; left: 50%; top: 47%; width: min(72%, 470px); width: min(72cqw, 470px, 76cqh); aspect-ratio: 1; translate: -50% -50%;
   border-radius: 50%; background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--disc) 55%, white) 0%, var(--disc) 70%);
   transition: background 900ms var(--ease-out); z-index: 0;
   outline: 1.5px solid color-mix(in srgb, var(--gold) 55%, transparent); outline-offset: 12px;
@@ -119,15 +121,15 @@ a.brand { display: inline-flex; align-items: center; gap: 10px; }
   position: absolute; left: 50%; bottom: 9%; width: 46%; height: 34px; translate: -50% 0;
   background: radial-gradient(closest-side, rgba(59, 38, 34, 0.28), transparent); filter: blur(4px); z-index: 0;
 }
+/* Slides rest hidden; the script animates them in and out (Web Animations, interruptible). */
 .slide {
   position: absolute; inset: 3% 12% 6%; margin: 0; z-index: 1;
-  transform-style: preserve-3d;
-  opacity: 0; transform: translate3d(32%, 0, -160px) rotateY(-38deg); filter: blur(8px);
-  transition: opacity 700ms var(--ease-out), transform 1000ms var(--ease-out), filter 700ms var(--ease-out);
-  pointer-events: none;
+  transform-style: preserve-3d; opacity: 0; pointer-events: none;
+  /* Safari can leave a 3D child painted under an opacity: 0 parent; visibility always hides it. */
+  visibility: hidden;
 }
-.slide.is-active { opacity: 1; transform: none; filter: none; }
-.slide.is-leaving { opacity: 0; transform: translate3d(-32%, 0, -160px) rotateY(38deg); filter: blur(8px); }
+.slide.is-active { opacity: 1; visibility: visible; z-index: 2; }
+.slide:not(.is-active) .cake { animation-play-state: paused; }
 .slide .turn {
   position: absolute; inset: 0; transform-style: preserve-3d;
   transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
@@ -178,7 +180,20 @@ a.brand { display: inline-flex; align-items: center; gap: 10px; }
   mask-image: linear-gradient(#000 78%, transparent);
 }
 .wheel-track { position: absolute; left: 50%; top: var(--cy); width: calc(var(--R) * 2); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); }
-.wheel-ring { position: absolute; left: 50%; top: var(--cy); width: 0; height: 0; transform: rotate(var(--turn, 0deg)); will-change: transform; }
+.wheel-ring { position: absolute; left: 50%; top: var(--cy); width: 0; height: 0; will-change: transform; }
+.wheel-spin { position: absolute; inset: 0; will-change: transform; animation: wheel-drift 150s linear infinite; }
+.wheel.off .wheel-spin { animation-play-state: paused; }
+@media (hover: hover) and (pointer: fine) { .wheel:hover .wheel-spin { animation-play-state: paused; } }
+@keyframes wheel-drift { to { transform: rotate(360deg); } }
+@keyframes wheel-scroll { from { transform: rotate(-38deg); } to { transform: rotate(38deg); } }
+@supports (animation-timeline: view()) {
+  /* Longhands on purpose: the minifier would fold a shorthand plus animation-timeline into one
+     `animation` value with view() inside it, which browsers reject. */
+  /* Track the section in the page: a bare view() on the ring would track it inside .wheel,
+     whose overflow: hidden makes it a scroll container that never scrolls. */
+  .wheel { view-timeline-name: --wheel; }
+  .wheel-ring { animation-name: wheel-scroll; animation-fill-mode: both; animation-timing-function: linear; animation-timeline: --wheel; }
+}
 .wheel-card {
   position: absolute; left: calc(var(--card) / -2); top: calc(var(--card) * -0.625); width: var(--card); margin: 0;
   padding: 6px; background: #fff; border-radius: 16px;
@@ -230,8 +245,10 @@ a.brand { display: inline-flex; align-items: center; gap: 10px; }
   background: radial-gradient(closest-side, rgba(59, 38, 34, 0.16), transparent);
 }
 .tile-cake { position: relative; z-index: 1; width: 100%; height: auto; filter: drop-shadow(0 14px 10px rgba(59, 38, 34, 0.18)); transition: transform 500ms var(--ease-out); transform-origin: 50% 95%; }
-.tile-btn:hover { transform: translateY(-4px); box-shadow: 0 1px 0 var(--line), 0 24px 40px -26px rgba(59, 38, 34, 0.55); }
-.tile-btn:hover .tile-cake { transform: rotateY(-10deg) translateZ(30px) scale(1.04); }
+@media (hover: hover) and (pointer: fine) {
+  .tile-btn:hover { transform: translateY(-4px); box-shadow: 0 1px 0 var(--line), 0 24px 40px -26px rgba(59, 38, 34, 0.55); }
+  .tile-btn:hover .tile-cake { transform: rotateY(-10deg) translateZ(30px) scale(1.04); }
+}
 .tile-name { margin: 16px 18px 0; font: 400 1.1875rem/1.25 var(--display); }
 .tile-price { margin: 6px 18px 0; font-size: 0.9375rem; color: var(--cocoa-2); }
 .tile-price strong { color: var(--cocoa); font-weight: 700; }
@@ -346,7 +363,7 @@ a.brand { display: inline-flex; align-items: center; gap: 10px; }
 @media (prefers-reduced-motion: reduce) {
   .stage, .hero-copy > *, .order-dlg[open] { animation: none; }
   .slide .cake, .dlg-cake { animation: none; }
-  .slide, .slide.is-leaving { transform: none; filter: none; transition: opacity 400ms linear; }
+  .wheel-ring, .wheel-spin { animation: none; }
   .js .rv { opacity: 1; transform: none; }
   .tile-btn:hover .tile-cake { transform: none; }
 }
@@ -373,6 +390,8 @@ a.brand { display: inline-flex; align-items: center; gap: 10px; }
 @media (max-width: 760px) {
   .wrap { width: min(100% - 32px, 1240px); }
   .nav-in { height: 64px; gap: 12px; }
+  /* A live backdrop blur under a sticky bar re-renders on every scrolled frame; phones get a solid strip. */
+  .nav.solid { background: rgba(255, 248, 245, 0.97); backdrop-filter: none; }
   .nav nav { margin-left: 0; }
   .nav-links { display: none; position: absolute; left: 16px; right: 16px; top: 64px; flex-direction: column; gap: 0; padding: 8px 20px; border-radius: 18px; background: var(--white); box-shadow: 0 20px 40px -20px rgba(59, 38, 34, 0.45); }
   .nav.open .nav-links { display: flex; }
@@ -391,6 +410,10 @@ a.brand { display: inline-flex; align-items: center; gap: 10px; }
   .hero-actions .btn { flex: 1 1 auto; min-height: 52px; padding: 0 18px; }
   .scene { order: 1; min-height: 280px; height: 38svh; max-height: 360px; }
   .slide { inset: 5% 8% 8%; }
+  /* No pointer tilt or floating caption on phones, so no 3D context: flat layers are cheaper
+     and avoid Safari's stale-layer bugs. The cake's own sway keeps its depth via .turn. */
+  .slide, .slide .turn { transform-style: flat; }
+  .slide .turn { perspective: 900px; }
   .slide figcaption { display: none; }
   .peek { top: 18%; bottom: 18%; width: 14px; }
   .grid[data-collapsed] .tile:nth-child(n+9) { display: none; }

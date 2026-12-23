@@ -99,11 +99,13 @@ const steps = [
     <section class="wheel" aria-label="From our kitchen" data-wheel style={`--n:${wheel.length}`}>
       <div class="wheel-track" aria-hidden="true"></div>
       <div class="wheel-ring" aria-hidden="true" data-wheel-ring>
-        {wheel.map((c, i) => (
-          <figure class="wheel-card" style={`--i:${i}`}>
-            <span class="wheel-pic"><CakeImg cake={c} sizes="160px" alt="" /></span>
-          </figure>
-        ))}
+        <div class="wheel-spin">
+          {wheel.map((c, i) => (
+            <figure class="wheel-card" style={`--i:${i}`}>
+              <span class="wheel-pic"><CakeImg cake={c} sizes="160px" alt="" /></span>
+            </figure>
+          ))}
+        </div>
       </div>
       <div class="wheel-center">
         <p class="wheel-kicker">Baked at home by</p>

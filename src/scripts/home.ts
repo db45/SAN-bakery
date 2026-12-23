@@ -30,8 +30,9 @@ const slides = $$('[data-slide]');
 const dots = $$<HTMLButtonElement>('[data-dot]');
 const order = $<HTMLAnchorElement>('[data-hero-order]');
 const peek = $('[data-peek]');
-peek.addEventListener('click', () => show(current + 1));
+peek.addEventListener('click', () => show(current + 1, 1));
 const DURATION = 6000;
+const phone = matchMedia('(max-width: 760px)');
 let current = 0;
 let timer = 0;
 let paused = false;
@@ -39,17 +40,52 @@ let paused = false;
 const orderText = (name: string) =>
   `Hi ${site.name}! I'd like to order the "${name}" design.\nFlavour: \nSize: \nName on cake: \nDate needed: `;
 
-function show(next: number) {
+// Where a slide sits just off stage, on the side `dir` points to. Phones get a flat
+// slide-and-fade: the 3D swing is too heavy for their GPUs and too wide for the stage.
+const offstage = (dir: number, far = 1) =>
+  phone.matches
+    ? `translate3d(${dir * 16 * far}%, 0, 0) scale(0.96)`
+    : `translate3d(${dir * 26 * far}%, 0, -120px) rotateY(${-dir * 30}deg)`;
+
+const settle = (el: HTMLElement) => {
+  el.getAnimations().forEach((a) => a.cancel());
+  el.style.removeProperty('opacity');
+  el.style.removeProperty('transform');
+  el.style.removeProperty('visibility');
+};
+
+function show(next: number, dir = Math.sign(next - current) || 1) {
   next = (next + slides.length) % slides.length;
   if (next === current) return;
   const prev = slides[current];
-  prev.classList.remove('is-active');
-  prev.classList.add('is-leaving');
-  prev.setAttribute('aria-hidden', 'true');
-  setTimeout(() => prev.classList.remove('is-leaving'), 1000);
   const el = slides[next];
+  // Interrupt cleanly: anything still on its way out vanishes now, so the stage never
+  // holds more than the outgoing and the incoming cake.
+  slides.forEach((s) => s !== prev && settle(s));
+  // The outgoing cake leaves from wherever it is, even mid-entrance.
+  prev.getAnimations().forEach((a) => a.commitStyles());
+  prev.getAnimations().forEach((a) => a.cancel());
+  const { opacity, transform } = getComputedStyle(prev);
+  prev.classList.remove('is-active');
+  prev.setAttribute('aria-hidden', 'true');
   el.classList.add('is-active');
   el.setAttribute('aria-hidden', 'false');
+  if (still) {
+    settle(prev);
+    el.animate({ opacity: [0, 1] }, { duration: 300, easing: 'linear' });
+  } else {
+    // Out fast, then in: the two cakes barely overlap, so they never collide mid-stage.
+    // It stays visible only while it fades; settle() hands it back to the hidden class.
+    prev.style.visibility = 'visible';
+    prev
+      .animate(
+        { opacity: [opacity, '0'], transform: [transform, offstage(-dir, 0.6)] },
+        { duration: 260, easing: 'cubic-bezier(0.4, 0, 1, 1)' },
+      )
+      .finished.then(() => settle(prev), () => {});
+    el.animate({ opacity: [0, 1] }, { duration: 420, delay: 120, easing: 'cubic-bezier(0.25, 1, 0.5, 1)', fill: 'backwards' });
+    el.animate({ transform: [offstage(dir), 'none'] }, { duration: 760, delay: 120, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' });
+  }
   stage.style.setProperty('--field', el.dataset.field!);
   stage.style.setProperty('--disc', el.dataset.disc!);
   peek.style.setProperty('--next', slides[(next + 1) % slides.length].dataset.disc!);
@@ -69,39 +105,57 @@ function restart() {
   if (!paused) timer = window.setTimeout(() => show(current + 1), DURATION);
 }
 
-function setPaused(p: boolean) {
-  if (p === paused) return;
+// Autoplay holds while the pointer or focus is on the hero, the tab is hidden,
+// or the hero is scrolled out of view. Each reason is tracked on its own.
+const holds = new Set<string>();
+function hold(reason: string, on: boolean) {
+  const was = holds.size > 0;
+  if (on) holds.add(reason);
+  else holds.delete(reason);
+  const p = holds.size > 0;
+  if (p === was) return;
   paused = p;
   hero.toggleAttribute('data-paused', p);
   if (p) clearTimeout(timer);
   else restart();
 }
 
-$('[data-prev]').addEventListener('click', () => show(current - 1));
-$('[data-next]').addEventListener('click', () => show(current + 1));
+$('[data-prev]').addEventListener('click', () => show(current - 1, -1));
+$('[data-next]').addEventListener('click', () => show(current + 1, 1));
 dots.forEach((d) => d.addEventListener('click', () => show(Number(d.dataset.dot))));
 hero.addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowLeft') show(current - 1);
-  if (e.key === 'ArrowRight') show(current + 1);
+  if (e.key === 'ArrowLeft') show(current - 1, -1);
+  if (e.key === 'ArrowRight') show(current + 1, 1);
 });
-hero.addEventListener('pointerenter', () => setPaused(true));
-hero.addEventListener('pointerleave', () => setPaused(false));
-hero.addEventListener('focusin', () => setPaused(true));
+if (finePointer) {
+  hero.addEventListener('pointerenter', () => hold('pointer', true));
+  hero.addEventListener('pointerleave', () => hold('pointer', false));
+}
+hero.addEventListener('focusin', () => hold('focus', true));
 hero.addEventListener('focusout', (e) => {
-  if (!hero.contains(e.relatedTarget as Node)) setPaused(false);
+  if (!hero.contains(e.relatedTarget as Node)) hold('focus', false);
 });
-document.addEventListener('visibilitychange', () => setPaused(document.hidden));
+document.addEventListener('visibilitychange', () => hold('hidden', document.hidden));
+new IntersectionObserver(([e]) => hold('offscreen', !e.isIntersecting)).observe(hero);
 
-// Swipe on touch screens
+// Swipe on touch screens (the scene keeps vertical page scrolling; horizontal is ours)
 let downX = 0;
 let downY = 0;
+let tracking = false;
 scene.addEventListener('pointerdown', (e) => {
   downX = e.clientX;
   downY = e.clientY;
+  tracking = true;
 });
+scene.addEventListener('pointercancel', () => (tracking = false));
 scene.addEventListener('pointerup', (e) => {
+  if (!tracking) return;
+  tracking = false;
   const dx = e.clientX - downX;
-  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - downY)) show(current + (dx < 0 ? 1 : -1));
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(e.clientY - downY)) {
+    const dir = dx < 0 ? 1 : -1;
+    show(current + dir, dir);
+  }
 });
 
 // The cake tilts toward the pointer, eased so it feels weighty
@@ -243,28 +297,21 @@ if (!still && 'IntersectionObserver' in window) {
   $$('.rv').forEach((el) => el.classList.add('in'));
 }
 
-/* Cake wheel: drifts slowly and turns further as the page scrolls past it */
+/* Cake wheel: the slow drift and the scroll-linked turn are CSS animations, so they run
+   on the compositor and stay in step with the page while it scrolls. JS only pauses the
+   drift off screen, and drives the scroll turn in browsers without scroll timelines. */
 const wheelEl = document.querySelector<HTMLElement>('[data-wheel]');
 const ring = document.querySelector<HTMLElement>('[data-wheel-ring]');
 if (wheelEl && ring && !still) {
-  const DRIFT = 2.4; // degrees per second
-  const SCROLL = 0.045; // degrees per pixel scrolled
-  let drift = 0;
-  let last = 0;
-  let raf = 0;
-  let hovering = false;
-  const frame = (t: number) => {
-    if (last && !hovering && !document.hidden) drift += (Math.min(t - last, 64) / 1000) * DRIFT;
-    last = t;
-    const top = wheelEl.getBoundingClientRect().top;
-    ring.style.setProperty('--turn', `${(drift - top * SCROLL).toFixed(2)}deg`);
-    raf = requestAnimationFrame(frame);
-  };
-  wheelEl.addEventListener('pointerenter', () => (hovering = true));
-  wheelEl.addEventListener('pointerleave', () => (hovering = false));
-  new IntersectionObserver(([e]) => {
-    cancelAnimationFrame(raf);
-    last = 0;
-    if (e.isIntersecting) raf = requestAnimationFrame(frame);
-  }).observe(wheelEl);
+  new IntersectionObserver(([e]) => wheelEl.classList.toggle('off', !e.isIntersecting)).observe(wheelEl);
+  if (!CSS.supports('animation-timeline: view()')) {
+    const SCROLL = 0.045; // degrees per pixel scrolled
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      ring.style.transform = `rotate(${(-wheelEl.getBoundingClientRect().top * SCROLL).toFixed(2)}deg)`;
+    };
+    addEventListener('scroll', () => (raf ||= requestAnimationFrame(update)), { passive: true });
+    update();
+  }
 }
