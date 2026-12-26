@@ -237,8 +237,10 @@ function updateLink() {
     est = special!.price; label = 'for chocolate overloaded, 1 kg';
   } else if (basis === 'fruit-vanilla' && flavour === 'Vanilla' && (size === '½ kg' || size === '1 kg')) {
     est = special!.price; label = 'for fruit vanilla';
+  } else if (basis === 'white-gold' && flavour === 'Vanilla' && size === '3 kg') {
+    est = special!.price; label = 'for the white & gold cake, 3 kg';
   } else if (fixed && (basis === 'cupcake-box' || size === '½ kg')) {
-    est = fixed.prices[flavour]; label = basis === 'combo' ? 'for the ½ kg cake + cupcakes combo' : 'for a box of 6';
+    est = fixed.prices[flavour]; label = basis === 'combo' ? 'for the ½ kg cake + 6 cupcakes combo' : 'for a box of 6';
   }
   dlgEst.textContent = est == null ? 'We quote this size on WhatsApp' : `${rupees(est)} ${label}`;
   const lines = [
@@ -266,7 +268,7 @@ $$<HTMLButtonElement>('[data-open]').forEach((b) =>
     dlgTitle.textContent = design;
     // Start from the size the "from" price is based on, and chocolate for chocolate cakes.
     basis = b.dataset.basis ?? '';
-    const size = basis in priceChart ? basis : basis === 'choc-overloaded' ? '1 kg' : basis === 'combo' ? '½ kg' : '1 kg';
+    const size = basis in priceChart ? basis : basis === 'choc-overloaded' ? '1 kg' : basis === 'white-gold' ? '3 kg' : basis === 'combo' ? '½ kg' : '1 kg';
     form.querySelector<HTMLSelectElement>('select[name="size"]')!.value = size;
     const flav = basis === 'choc-overloaded' ? 'Chocolate' : 'Vanilla';
     form.querySelector<HTMLInputElement>(`input[name="flavour"][value="${flav}"]`)!.checked = true;

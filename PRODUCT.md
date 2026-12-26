@@ -60,6 +60,7 @@ Received (not yet copied into the repo):
 
 - About 50 photos of real cakes: 43 photos and a video in `Downloads/WhatsApp Unknown 2026-12-22 at 10.44.08 AM.zip`, plus 8 attached in chat. They cover doll cakes, piped-flower buttercream, two-tier rose cakes, fruit drip cakes, number cakes, milestone cakes (60, 75), kids' themed cakes, and cupcake boxes. One photo is a group of people, not a cake: exclude it.
 - A WhatsApp price list (19 Dec 2026). It shows flavours (chocolate, vanilla, fruit vanilla, chocolate overloaded), sizes from ½ kg to 4 kg, a 6-cupcake box (chocolate ₹400, vanilla ₹300) and a ½ kg cake + cupcakes combo (chocolate ₹1800, vanilla ₹1600). Some entries conflict with the photo captions (for example, 1½ kg vanilla is ₹2000 in the list but ₹2500 in a caption), so the bakery confirms the chart before launch.
+- A handwritten price list (26 Dec 2026), which replaces the WhatsApp list where they overlap: 1 kg chocolate ₹1300 / vanilla ₹1100; 1½ kg ₹2000 / ₹1600; 2 kg ₹2600 / ₹2200; white & gold cake, 3 kg vanilla, ₹3500; cupcake box ₹300 vanilla / ₹400 chocolate; ½ kg cake + 6 cupcakes ₹1300 vanilla / ₹1600 chocolate. ½ kg, 3 kg and 4 kg chart rows, chocolate overloaded and fruit vanilla are still from the WhatsApp list.
 
 Story: a short version written from confirmed facts only (women-owned, home kitchen in Vijayawada, made to order, the kinds of cakes shown, ordering on WhatsApp). Replace it with the bakery's own words when they send them; don't add names, dates or claims they haven't confirmed.
 

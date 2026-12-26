@@ -15,7 +15,7 @@ export interface Cake {
   basis: Basis;
 }
 
-export type Basis = '½ kg' | '1 kg' | '1½ kg' | 'choc-overloaded' | 'fruit-vanilla' | 'combo' | 'cupcake-box';
+export type Basis = '½ kg' | '1 kg' | '1½ kg' | 'choc-overloaded' | 'fruit-vanilla' | 'white-gold' | 'combo' | 'cupcake-box';
 
 export const occasions: { id: Occasion; label: string }[] = [
   { id: 'themed', label: 'Themed & kids' },
@@ -28,7 +28,7 @@ export const occasions: { id: Occasion; label: string }[] = [
 ];
 
 export const cakes: Cake[] = [
-  { slug: 'sixty-gold', name: 'White & gold two-tier, 60th', occasion: 'milestone', basis: '1½ kg' },
+  { slug: 'sixty-gold', name: 'White & gold two-tier, 60th', occasion: 'milestone', basis: 'white-gold' },
   { slug: 'pastel-75', name: 'Pastel two-tier, 75th', occasion: 'milestone', basis: '1½ kg' },
   { slug: 'tuxedo-21', name: 'Tuxedo two-tier, 21st', occasion: 'milestone', basis: '1½ kg' },
   { slug: 'dad-blue', name: 'Blue rosette, 50th for Dad', occasion: 'milestone', basis: '1 kg' },
@@ -68,13 +68,13 @@ export const bySlug = (slug: string) => cakes.find((c) => c.slug === slug)!;
 /** Estimated starting price for a design, with what it covers. */
 export function fromPrice(c: Cake): { amount: number; covers: string } {
   const b = c.basis;
-  if (b === 'choc-overloaded' || b === 'fruit-vanilla') {
+  if (b === 'choc-overloaded' || b === 'fruit-vanilla' || b === 'white-gold') {
     const s = specials.find((x) => x.id === b)!;
     return { amount: s.price, covers: s.size ? `${s.size}, ${s.name.toLowerCase()}` : s.name.replace(/ cake$/, '').toLowerCase() };
   }
   if (b === 'combo' || b === 'cupcake-box') {
     const f = fixedItems.find((x) => x.id === b)!;
-    return { amount: Math.min(...Object.values(f.prices)), covers: b === 'combo' ? '½ kg cake + cupcakes' : 'box of 6' };
+    return { amount: Math.min(...Object.values(f.prices)), covers: b === 'combo' ? '½ kg cake + 6 cupcakes' : 'box of 6' };
   }
   const row = priceChart[b];
   const amount = Math.min(...Object.values(row).map(lowest).filter((n): n is number => n != null));
